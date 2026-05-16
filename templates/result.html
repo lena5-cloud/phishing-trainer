@@ -1,0 +1,478 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Результат тренажёра</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    min-height:100vh;
+    background:
+        radial-gradient(circle at top, rgba(59,130,246,0.18), transparent 35%),
+        linear-gradient(180deg, #020617 0%, #0f172a 55%, #111827 100%);
+    color:white;
+    font-family:Arial, sans-serif;
+}
+
+.grid{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size:40px 40px;
+    opacity:.35;
+}
+
+.container{
+    max-width:1100px;
+    margin:32px auto;
+    background:rgba(30,41,59,.95);
+    padding:28px;
+    border-radius:24px;
+    border:1px solid rgba(148,163,184,.16);
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+    position:relative;
+    overflow:hidden;
+    animation:fadeIn .45s ease;
+}
+
+.container:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, rgba(59,130,246,.08), transparent 35%, rgba(34,197,94,.06));
+    pointer-events:none;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(12px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+h1{
+    margin:0 0 18px;
+    font-size:34px;
+}
+
+.summary{
+    background:#0f172a;
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:20px;
+    padding:22px;
+    margin-bottom:20px;
+    box-shadow:0 10px 22px rgba(0,0,0,.18);
+}
+
+.summary-top{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+}
+
+.score-line{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.level{
+    font-size:24px;
+    font-weight:800;
+    margin:8px 0 12px;
+}
+
+.level.excellent{ color:#34d399; }
+.level.good{ color:#fbbf24; }
+.level.mid{ color:#fb923c; }
+.level.bad{ color:#f87171; }
+
+.description{
+    white-space:pre-line;
+    line-height:1.7;
+    color:#e2e8f0;
+}
+
+.restart{
+    display:inline-block;
+    margin-top:8px;
+    padding:13px 18px;
+    background:linear-gradient(135deg,#3b82f6,#0ea5e9);
+    color:white;
+    text-decoration:none;
+    border-radius:14px;
+    font-weight:700;
+    box-shadow:0 10px 22px rgba(59,130,246,.25);
+}
+
+.restart:hover{
+    opacity:.96;
+}
+
+.section{
+    background:#0f172a;
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:20px;
+    padding:20px;
+    margin-top:18px;
+    box-shadow:0 10px 22px rgba(0,0,0,.18);
+}
+
+.section h2{
+    margin:0 0 14px;
+    font-size:22px;
+    color:#bfdbfe;
+}
+
+.badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.badge{
+    padding:9px 12px;
+    border-radius:999px;
+    background:rgba(34,197,94,.12);
+    border:1px solid rgba(34,197,94,.22);
+    color:#dcfce7;
+    font-size:14px;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+}
+
+.badge span{
+    font-size:16px;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:14px;
+}
+
+.stat-card{
+    background:#111827;
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:18px;
+    padding:16px;
+}
+
+.stat-head{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+    align-items:center;
+}
+
+.stat-label{
+    font-weight:700;
+    color:#e5e7eb;
+}
+
+.stat-value{
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+.bar{
+    width:100%;
+    height:12px;
+    background:#334155;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:10px;
+}
+
+.fill{
+    height:100%;
+    border-radius:999px;
+    transition:width .35s ease;
+}
+
+.fill.excellent{ background:linear-gradient(90deg,#22c55e,#10b981); }
+.fill.good{ background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.fill.mid{ background:linear-gradient(90deg,#fb923c,#f97316); }
+.fill.bad{ background:linear-gradient(90deg,#ef4444,#dc2626); }
+
+.stat-advice{
+    font-size:14px;
+    line-height:1.5;
+    color:#cbd5e1;
+}
+
+.signal-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:14px;
+}
+
+.signal-card{
+    background:#111827;
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:18px;
+    padding:16px;
+}
+
+.signal-name{
+    font-weight:800;
+    color:#f8fafc;
+    margin-bottom:8px;
+}
+
+.signal-count{
+    color:#93c5fd;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.signal-advice{
+    font-size:14px;
+    line-height:1.5;
+    color:#cbd5e1;
+}
+
+.reco-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:14px;
+}
+
+.reco-card{
+    background:#111827;
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:18px;
+    padding:16px;
+}
+
+.reco-title{
+    font-weight:800;
+    color:#dcfce7;
+    margin-bottom:8px;
+}
+
+.reco-percent{
+    font-size:14px;
+    color:#93c5fd;
+    margin-bottom:8px;
+}
+
+.reco-text{
+    font-size:14px;
+    line-height:1.5;
+    color:#cbd5e1;
+}
+
+.review-item{
+    background:#111827;
+    border:1px solid rgba(148,163,184,.14);
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:14px;
+}
+
+.review-head{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.review-number{
+    font-weight:800;
+    color:#bfdbfe;
+}
+
+.review-channel{
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(59,130,246,.12);
+    border:1px solid rgba(59,130,246,.22);
+    color:#dbeafe;
+    font-size:13px;
+}
+
+.review-text{
+    white-space:pre-line;
+    line-height:1.65;
+    color:#f8fafc;
+    margin-bottom:10px;
+}
+
+.good{
+    color:#22c55e;
+    font-weight:700;
+}
+
+.bad{
+    color:#ef4444;
+    font-weight:700;
+}
+
+.review-answer{
+    margin:4px 0;
+    color:#e2e8f0;
+}
+
+.signal-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+}
+
+.signal-pill{
+    display:inline-block;
+    padding:7px 10px;
+    border-radius:999px;
+    font-size:12px;
+    background:rgba(59,130,246,.12);
+    border:1px solid rgba(59,130,246,.22);
+    color:#dbeafe;
+}
+
+.empty-note{
+    color:#cbd5e1;
+    font-size:14px;
+    line-height:1.5;
+}
+</style>
+</head>
+<body>
+<div class="grid"></div>
+
+<div class="container">
+    <h1>Результат тренажёра</h1>
+
+    <div class="summary">
+        <div class="summary-top">
+            <div>
+                <div class="score-line">Ваш результат: {{ score }} из {{ total }}</div>
+                <div>Процент: {{ percent }}%</div>
+                <div>Ошибок: {{ mistakes }}</div>
+                <div>Максимальная серия: {{ best_streak }}</div>
+            </div>
+            <div>
+                <a href="{{ url_for('home') }}" class="restart">Пройти заново</a>
+            </div>
+        </div>
+
+        <div class="level {% if percent >= 90 %}excellent{% elif percent >= 70 %}good{% elif percent >= 50 %}mid{% else %}bad{% endif %}">
+            {{ level }}
+        </div>
+
+        <div class="description">{{ description }}</div>
+    </div>
+
+    <div class="section">
+        <h2>🏅 Достижения</h2>
+        {% if achievements %}
+            <div class="badges">
+                {% for ach in achievements %}
+                    <div class="badge"><span>{{ ach.icon }}</span>{{ ach.title }}</div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-note">Пока без открытых достижений.</div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>📊 Мини-статистика по каналам</h2>
+        <div class="stats-grid">
+            {% for item in channel_stats %}
+            <div class="stat-card">
+                <div class="stat-head">
+                    <div class="stat-label">{{ item.label }}</div>
+                    <div class="stat-value">{{ item.correct }}/{{ item.total }} ({{ item.percent }}%)</div>
+                </div>
+                <div class="bar">
+                    <div class="fill {{ item.tone }}" style="width: {{ item.percent }}%;"></div>
+                </div>
+                <div class="stat-advice">{{ item.advice }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🧠 Что повторить</h2>
+        {% if weak_signals %}
+            <div class="signal-list">
+                {% for item in weak_signals %}
+                <div class="signal-card">
+                    <div class="signal-name">{{ item.name }}</div>
+                    <div class="signal-count">Встречалось: {{ item.count }} раз(а)</div>
+                    <div class="signal-advice">{{ item.advice }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-note">Ошибок по признакам не обнаружено.</div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>🎯 Персональные рекомендации</h2>
+        {% if recommendations %}
+            <div class="reco-list">
+                {% for item in recommendations %}
+                <div class="reco-card">
+                    <div class="reco-title">{{ item.title }}</div>
+                    <div class="reco-percent">Точность по каналу: {{ item.percent }}%</div>
+                    <div class="reco-text">{{ item.text }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-note">Отличный результат. Все основные каналы вы распознали уверенно.</div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>📝 Подробный разбор ответов</h2>
+
+        {% for a in review %}
+        <div class="review-item">
+            <div class="review-head">
+                <div class="review-number">Задание {{ a.number }}</div>
+                <div class="review-channel">{{ a.channel_label }}</div>
+            </div>
+
+            <div class="review-text">{{ a.text }}</div>
+
+            <div class="review-answer">
+                <strong>Ваш ответ:</strong>
+                <span class="{{ 'good' if a.is_correct else 'bad' }}">{{ a.user_answer }}</span>
+            </div>
+
+            <div class="review-answer">
+                <strong>Правильный ответ:</strong> {{ a.correct_answer }}
+            </div>
+
+            <div class="review-answer" style="white-space:pre-line; margin-top:8px;">{{ a.explanation }}</div>
+
+            {% if a.signals %}
+            <div class="signal-pills">
+                {% for s in a.signals %}
+                    <span class="signal-pill">{{ s }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
